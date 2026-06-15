@@ -1,0 +1,15 @@
+# Python
+venv/
+.venv/
+__pycache__/
+
+# Mac
+.DS_Store
+
+# VSCode
+.vscode/
+
+# Jupyter
+.ipynb_checkpoints/
+
+docs/flow.md

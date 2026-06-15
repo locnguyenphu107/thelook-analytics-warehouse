@@ -1,0 +1,26 @@
+-- =========================================================
+-- MART CUSTOMERS VALIDATION
+-- =========================================================
+
+SELECT
+    COUNT(*) AS total_rows,
+    COUNT(DISTINCT user_key) AS distinct_user_keys,
+
+    COUNTIF(user_key IS NULL) AS missing_user_key,
+    COUNTIF(user_id IS NULL) AS missing_user_id,
+
+    COUNTIF(total_orders < 0) AS invalid_total_orders,
+    COUNTIF(customer_lifetime_value < 0) AS invalid_clv,
+    COUNTIF(total_gross_profit IS NULL) AS missing_gross_profit,
+
+    COUNTIF(customer_type = 'No Purchase') AS no_purchase_customers,
+    COUNTIF(customer_type = 'New Customer') AS new_customers,
+    COUNTIF(customer_type = 'Returning Customer') AS returning_customers,
+
+    SUM(total_orders) AS total_orders,
+    SUM(total_items_purchased) AS total_items_purchased,
+    SUM(customer_lifetime_value) AS total_revenue,
+    SUM(total_cost) AS total_cost,
+    SUM(total_gross_profit) AS total_gross_profit
+
+FROM `powerful-axon-495208-t3.thelook_warehouse.mart_customers`;

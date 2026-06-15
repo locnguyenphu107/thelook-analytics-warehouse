@@ -1,0 +1,135 @@
+// =========================================================
+// TheLook Ecommerce Analytics Warehouse
+// Reporting Mart Lineage Diagram
+// =========================================================
+
+Table dim_date {
+  date_key int [pk]
+  full_date date
+}
+
+Table dim_users {
+  user_key int [pk]
+  user_id int
+}
+
+Table dim_products {
+  product_key int [pk]
+  product_id int
+  distribution_center_key int
+}
+
+Table dim_distribution_centers {
+  distribution_center_key int [pk]
+  distribution_center_id int
+}
+
+Table fact_orders {
+  order_key int [pk]
+  order_id int
+  user_key int
+  order_date_key int
+}
+
+Table fact_order_items {
+  order_item_key int [pk]
+  order_item_id int
+  order_id int
+  order_key int
+  user_key int
+  product_key int
+  order_item_date_key int
+}
+
+Table fact_events {
+  event_key int [pk]
+  event_id int
+  user_key int
+  event_date_key int
+}
+
+Table mart_sales {
+  order_item_key int [pk]
+  order_key int
+  user_key int
+  product_key int
+  distribution_center_key int
+  date_key int
+  revenue float
+  cost float
+  gross_profit float
+}
+
+Table mart_customers {
+  user_key int [pk]
+  user_id int
+  total_orders int
+  total_items_purchased int
+  customer_lifetime_value float
+  total_gross_profit float
+  customer_type varchar
+}
+
+Table mart_products {
+  product_key int [pk]
+  product_id int
+  distribution_center_key int
+  total_items_sold int
+  total_revenue float
+  total_gross_profit float
+  product_sales_status varchar
+}
+
+Table mart_operations {
+  order_key int [pk]
+  order_id int
+  user_key int
+  distribution_center_key int
+  order_date_key int
+  order_status varchar
+  total_items int
+  total_revenue float
+  days_to_ship int
+  days_to_deliver_total int
+  is_shipped int
+  is_delivered int
+  is_returned int
+}
+
+// =========================================================
+// Core warehouse relationships
+// =========================================================
+
+Ref: fact_orders.user_key > dim_users.user_key
+Ref: fact_orders.order_date_key > dim_date.date_key
+
+Ref: fact_order_items.order_key > fact_orders.order_key
+Ref: fact_order_items.user_key > dim_users.user_key
+Ref: fact_order_items.product_key > dim_products.product_key
+Ref: fact_order_items.order_item_date_key > dim_date.date_key
+
+Ref: fact_events.user_key > dim_users.user_key
+Ref: fact_events.event_date_key > dim_date.date_key
+
+Ref: dim_products.distribution_center_key > dim_distribution_centers.distribution_center_key
+
+// =========================================================
+// Mart lineage relationships
+// =========================================================
+
+Ref: mart_sales.order_item_key > fact_order_items.order_item_key
+Ref: mart_sales.order_key > fact_orders.order_key
+Ref: mart_sales.user_key > dim_users.user_key
+Ref: mart_sales.product_key > dim_products.product_key
+Ref: mart_sales.distribution_center_key > dim_distribution_centers.distribution_center_key
+Ref: mart_sales.date_key > dim_date.date_key
+
+Ref: mart_customers.user_key > dim_users.user_key
+
+Ref: mart_products.product_key > dim_products.product_key
+Ref: mart_products.distribution_center_key > dim_distribution_centers.distribution_center_key
+
+Ref: mart_operations.order_key > fact_orders.order_key
+Ref: mart_operations.user_key > dim_users.user_key
+Ref: mart_operations.distribution_center_key > dim_distribution_centers.distribution_center_key
+Ref: mart_operations.order_date_key > dim_date.date_key

@@ -1,0 +1,136 @@
+// =========================================================
+// TheLook E-commerce Analytics Warehouse
+// Star Schema - Version 1
+// =========================================================
+
+
+// =========================================================
+// Dimension Tables
+// =========================================================
+
+Table dim_users {
+  user_key int [pk]
+  user_id int [unique, not null]
+  first_name varchar
+  last_name varchar
+  email varchar
+  age int
+  gender varchar
+  country varchar
+  state varchar
+  city varchar
+  traffic_source varchar
+  created_at timestamp
+}
+
+Table dim_products {
+  product_key int [pk]
+  product_id int [unique, not null]
+  product_name varchar
+  brand varchar
+  category varchar
+  department varchar
+  sku varchar
+  cost decimal
+  retail_price decimal
+}
+
+Table dim_distribution_centers {
+  distribution_center_key int [pk]
+  distribution_center_id int [unique, not null]
+  name varchar
+  latitude decimal
+  longitude decimal
+}
+
+Table dim_date {
+  date_key int [pk]
+  full_date date [unique, not null]
+  year int
+  quarter int
+  month int
+  month_name varchar
+  week int
+  day int
+  day_name varchar
+}
+
+
+// =========================================================
+// Fact Tables
+// =========================================================
+
+Table fact_orders {
+  order_key int [pk]
+  order_id int [unique, not null]
+
+  user_key int
+  created_date_key int
+  shipped_date_key int
+  delivered_date_key int
+  returned_date_key int
+
+  status varchar
+  num_of_item int
+  order_count int
+}
+
+Table fact_order_items {
+  order_item_key int [pk]
+  order_item_id int [unique, not null]
+
+  order_key int
+  user_key int
+  product_key int
+  distribution_center_key int
+
+  created_date_key int
+  shipped_date_key int
+  delivered_date_key int
+  returned_date_key int
+
+  sale_price decimal
+  cost decimal
+  quantity int
+  revenue decimal
+  gross_profit decimal
+}
+
+Table fact_events {
+  event_key int [pk]
+  event_id int [unique, not null]
+
+  user_key int
+  event_date_key int
+
+  session_id varchar
+  sequence_number int
+  event_type varchar
+  uri varchar
+  ip_address varchar
+
+  event_count int
+}
+
+
+// =========================================================
+// Relationships
+// =========================================================
+
+Ref: fact_orders.user_key > dim_users.user_key
+Ref: fact_orders.created_date_key > dim_date.date_key
+Ref: fact_orders.shipped_date_key > dim_date.date_key
+Ref: fact_orders.delivered_date_key > dim_date.date_key
+Ref: fact_orders.returned_date_key > dim_date.date_key
+
+Ref: fact_order_items.order_key > fact_orders.order_key
+Ref: fact_order_items.user_key > dim_users.user_key
+Ref: fact_order_items.product_key > dim_products.product_key
+Ref: fact_order_items.distribution_center_key > dim_distribution_centers.distribution_center_key
+Ref: fact_order_items.created_date_key > dim_date.date_key
+Ref: fact_order_items.shipped_date_key > dim_date.date_key
+Ref: fact_order_items.delivered_date_key > dim_date.date_key
+Ref: fact_order_items.returned_date_key > dim_date.date_key
+
+Ref: fact_events.user_key > dim_users.user_key
+Ref: fact_events.event_date_key > dim_date.date_key
